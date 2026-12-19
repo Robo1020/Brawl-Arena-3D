@@ -420,7 +420,7 @@ const BRAWLERS = [
   { id:'krach', name:'Krach', role:'Abriss-Tank', hp:7600, spd:144, dmg:620, rng:235, pspd:500, type:'shotgun', spr:5, col:'#a855f7', acc:'#4ade80', arch:'brute', head:'box', gear:'crown', wep:'scatter', rel:0.68 },
   { id:'lyra', name:'Lyra', role:'Kristall-Werfer', hp:3650, spd:178, dmg:940, rng:495, pspd:450, type:'throw', spr:1, rad:88, col:'#ec4899', acc:'#67e8f9', arch:'caster', head:'ears', gear:'crown', wep:'bomb', rel:0.70 }
 ,
-  { id:'mario', name:'Super Mario', role:'Feuer-Kämpfer', hp:4700, spd:192, dmg:720, rng:430, pspd:640, type:'fireball', spr:1, col:'#e11d48', acc:'#2563eb', arch:'mario', head:'round', gear:'cap_m', wep:'fireball', rel:0.44 }
+  { id:'mario', name:'Bad Marius', role:'Feuer-Kämpfer', hp:4700, spd:192, dmg:720, rng:430, pspd:640, type:'fireball', spr:1, col:'#e11d48', acc:'#2563eb', arch:'mario', head:'round', gear:'cap_m', wep:'fireball', rel:0.44 }
 ].map(b => {
   const maxAmmo = b.type === 'sniper' ? 2 : (b.type === 'throw' ? 3 : 3);
   const ammoRegen = b.type === 'sniper' ? 1.55 : (b.type === 'throw' ? 1.45 : (b.type === 'shotgun' ? 1.4 : 1.25));

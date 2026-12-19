@@ -420,7 +420,7 @@ const BRAWLERS = [
   { id:'krach', name:'Krach', role:'Abriss-Tank', hp:7600, spd:144, dmg:620, rng:235, pspd:500, type:'shotgun', spr:5, col:'#a855f7', acc:'#4ade80', arch:'brute', head:'box', gear:'crown', wep:'scatter', rel:0.68 },
   { id:'lyra', name:'Lyra', role:'Kristall-Werfer', hp:3650, spd:178, dmg:940, rng:495, pspd:450, type:'throw', spr:1, rad:88, col:'#ec4899', acc:'#67e8f9', arch:'caster', head:'ears', gear:'crown', wep:'bomb', rel:0.70 }
 ,
-  { id:'mario', name:'Bad Marius', role:'Feuer-Kämpfer', hp:4700, spd:192, dmg:720, rng:430, pspd:640, type:'fireball', spr:1, col:'#e11d48', acc:'#2563eb', arch:'mario', head:'round', gear:'cap_m', wep:'fireball', rel:0.44 }
+  { id:'marius', name:'Bad Marius', role:'Feuer-Kämpfer', hp:4700, spd:192, dmg:720, rng:430, pspd:640, type:'fireball', spr:1, col:'#e11d48', acc:'#2563eb', arch:'marius', head:'round', gear:'cap_m', wep:'fireball', rel:0.44 }
 ].map(b => {
   const maxAmmo = b.type === 'sniper' ? 2 : (b.type === 'throw' ? 3 : 3);
   const ammoRegen = b.type === 'sniper' ? 1.55 : (b.type === 'throw' ? 1.45 : (b.type === 'shotgun' ? 1.4 : 1.25));
@@ -449,7 +449,7 @@ const UNIQUE_GADGETS = {
   volt:     { id:'volt_over', name:'Hochspannungs-Pfeil', desc:'Nächste 2 Schüsse mit +35% Schaden', cd:8.0, kind:'overcharge' },
   krach:    { id:'krach_quake', name:'Abriss-Beben', desc:'Schockwelle (820 DMG) + Rückstoß', cd:8.5, kind:'shockwave' },
   lyra:     { id:'lyra_prism', name:'Kristall-Regen', desc:'+1300 HP sofort & +2 Munition', cd:8.5, kind:'ammo_dash' },
-  mario:    { id:'mario_bounce', name:'Abprall-Feuer', desc:'Nächste 3 Attacken prallen von Wänden ab!', cd:8.5, kind:'mario_bounce' }
+  marius:    { id:'marius_bounce', name:'Abprall-Feuer', desc:'Nächste 3 Attacken prallen von Wänden ab!', cd:8.5, kind:'marius_bounce' }
 };
 
 function getEquippedGadget(brawlerId) {
@@ -685,8 +685,8 @@ function drawChar(ctx, x, y, sc, ang, walk, rec, b, skinId, teamCol, lobby = fal
     ctx.beginPath(); ctx.ellipse(0, 14, 28, 14, 0, 0, Math.PI * 2); ctx.stroke();
   }
 
-  // 0. SUPER MARIO: Rote Mütze mit M-Emblem, blauer Overall, Schnurrbart & weiße Handschuhe
-  if (b.id === 'mario') {
+  // 0. BAD MARIUS: Rote Mütze mit M-Emblem, blauer Overall, Schnurrbart & weiße Handschuhe
+  if (b.id === 'marius') {
     const hatMain = sk ? c1 : '#dc2626', hatL = sk ? c1L : '#f87171', hatD = sk ? c1D : '#991b1b';
     const overallMain = sk ? c2 : '#2563eb', overallL = sk ? c2L : '#60a5fa', overallD = sk ? c2D : '#1e40af';
     const mSkin = sk ? shadeHex(c2, 22) : '#f8c89c', mSkinL = shadeHex(mSkin, 26), mSkinD = shadeHex(mSkin, -30);
@@ -1696,7 +1696,7 @@ function activateGadget(ent) {
     Match.parts.push({ x:ent.x, y:ent.y - 10, vx:Math.cos(a)*180, vy:Math.sin(a)*160, life:0.38, col:'#38bdf8' });
   }
 
-  if (gObj.kind === 'mario_bounce') {
+  if (gObj.kind === 'marius_bounce') {
     ent.gadgetBounceShots = 3;
     ent.speedBoostTimer = Math.max(ent.speedBoostTimer || 0, 2.0);
   } else if (gObj.kind === 'ammo_dash') {

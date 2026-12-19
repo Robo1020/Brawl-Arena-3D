@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="de"><head>
+<html lang="de">
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Brawl Arena 3D</title>
@@ -35,7 +36,7 @@
 </style>
 </head>
 <body>
-<div id="root"><div id="device-select" class="screen" style="background: radial-gradient(circle at 50% 45%, rgb(40, 80, 158), rgb(7, 12, 26)); align-items: center; justify-content: center; text-align: center; gap: 24px; z-index: 80;"><h1 style="font-size: 36px; color: rgb(255, 204, 0); margin: 0px;">Worauf spielst du gerade?</h1><p style="font-size: 15px; color: rgb(203, 216, 245); margin: -10px 0px 6px;">Wähle deine Steuerung (jederzeit oben in der Lobby umschaltbar):</p><div class="row" style="justify-content: center; gap: 24px;"><button class="btn-blue" style="padding: 26px 32px; font-size: 19px; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 220px;"><span style="font-size: 46px;">💻</span><span>PC / Laptop</span><span style="font-size: 12px; font-weight: 600; opacity: 0.85; text-transform: none;">Ohne Touch-Buttons</span></button><button class="btn-gold" style="padding: 26px 32px; font-size: 19px; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 220px;"><span style="font-size: 46px;">📱</span><span>Handy / Tablet</span><span style="font-size: 12px; font-weight: 700; opacity: 0.85; text-transform: none;">Mit Touch-Joysticks</span></button></div></div><div id="lobby" class="screen active"><div class="row"><div class="row"><div class="badge">🪙 <span>3290</span></div><div class="badge">🏆 <span>242</span></div><div class="badge" style="font-size: 13px; color: rgb(143, 168, 222);">🎮 PS5 Controller: Warte...</div></div><div class="row"><button class="btn-dark">💻 Modus: PC / Laptop</button><button class="btn-dark">🎵 Musik: AN</button><button class="btn-dark">🔊 SFX: AN</button></div></div><div class="center"><canvas width="360" height="360"></canvas><div class="banner"><h2 style="margin: 0px; color: rgb(255, 204, 0); font-size: 24px;">SUPER MARIO</h2><p style="margin: 4px 0px 0px; font-size: 13px; color: rgb(203, 216, 245);">Feuer-Kämpfer • ❤️ 4700 • Skin: Standard • Gadget: Abprall-Feuer</p></div></div><div class="center" style="flex: 0 1 0%; margin-bottom: 6px;"><div class="row" style="justify-content: center; gap: 8px;"><div id="gadget-badge" class="badge" style="border-color: rgba(56, 189, 248, 0.55); color: rgb(186, 230, 253);">⚙️ Gadget: Abprall-Feuer (Nächste 3 Attacken prallen von Wänden ab!)</div><div id="party-badge" class="badge" style="border-color: rgba(74, 222, 128, 0.55); color: rgb(187, 247, 208);">👥 Team: Solo (0 Anfragen)</div></div></div><div class="row"><div class="row"><button class="btn-blue nav">🦸 Brawler [□]</button><button class="btn-purple nav">🎁 Shop [△]</button><button class="btn-blue nav">🌐 Freunde &amp; Online</button><button class="btn-blue nav">🎯 Training</button></div><div class="row"><button class="btn-dark nav">Schwierigkeit: LEICHT</button><button class="btn-dark nav">Map: Solo-Showdown: Dschungel-Ruinen</button><button class="btn-gold nav">SPIELEN [✕]</button></div></div></div><div id="brawlers" class="screen" style="background: linear-gradient(rgb(21, 36, 71), rgb(11, 19, 38));"><div class="row"><button class="btn-red">← Zurück [○]</button><h2 style="margin: 0px;">Brawler &amp; Skins</h2><input placeholder="Brawler suchen..." style="padding: 10px 14px; border-radius: 12px; background: rgb(13, 23, 46); color: rgb(255, 255, 255); border: 2px solid rgb(60, 86, 148); width: 220px;"></div><div class="grid"></div></div><div id="shop" class="screen" style="background: linear-gradient(rgb(21, 36, 71), rgb(11, 19, 38));"><div class="row"><button class="btn-red">← Zurück [○]</button><h2 style="margin: 0px;">Lootbox-Shop</h2><div class="badge">🪙 <span>3290</span></div></div><div class="center" style="flex-flow: wrap; gap: 22px;"><div class="card" style="width: 220px; padding: 20px;"><div style="font-size: 48px;">📦</div><h3>Brawl-Box</h3><p style="font-size: 13px; color: rgb(184, 199, 232);">1 Skin</p><button class="btn-gold" style="font-size: 15px; padding: 12px 22px;">🪙 100</button></div><div class="card" style="width: 220px; padding: 20px; border-color: rgb(185, 94, 255);"><div style="font-size: 48px;">🎁</div><h3>Big-Box</h3><p style="font-size: 13px; color: rgb(184, 199, 232);">2 Skins</p><button class="btn-gold" style="font-size: 15px; padding: 12px 22px;">🪙 250</button></div><div class="card" style="width: 220px; padding: 20px; border-color: rgb(255, 204, 0);"><div style="font-size: 48px;">👑</div><h3>Mega-Box</h3><p style="font-size: 13px; color: rgb(184, 199, 232);">4 Skins</p><button class="btn-gold" style="font-size: 15px; padding: 12px 22px;">🪙 450</button></div></div></div><div id="game" class="screen"><canvas style="width: 100%; height: 100%; display: block;"></canvas><div id="hud-top"><div class="badge">💎 Blau: 0 | Rot: 0</div><div class="badge" style="color: rgb(56, 189, 248);">🔫 Munition: 3/3</div><div class="badge" style="color: rgb(255, 204, 0);">⚡ Super: 0%</div><button class="btn-blue" style="padding: 7px 12px; font-size: 12px;">⚙️ Gadget [G / L1]</button><div id="dmg-hud" class="badge" style="display: none; color: rgb(253, 224, 71); border-color: rgba(250, 204, 21, 0.5);">💥 Schaden: 0 | DPS: 0</div><button id="reset-train-btn" class="btn-dark" style="display: none; padding: 7px 11px; font-size: 12px;">🔄 Reset</button><button class="btn-red">✖ Verlassen</button></div><div id="hud-bot" style="display: block;">🕹️ PC: WASD + Maus (Klick=Schuss/Schlag, Rechtsklick=Super, G=Gadget)  |  🎮 PS5: L-Stick + R-Stick + R2/L2</div></div><div id="end"><h1 style="font-size: 52px; margin: 0px;">SIEG!</h1><p style="font-size: 19px; margin: 16px 0px 24px;"></p><div class="row"><button class="btn-blue">Zur Lobby [○]</button><button class="btn-gold">Nochmal [✕]</button></div></div><div id="modal"><h2 style="color: rgb(255, 204, 0); font-size: 32px;">🎉 Lootbox geöffnet!</h2><div style="margin: 16px 0px; font-size: 19px; line-height: 1.7;"></div><button class="btn-gold">Super! [✕]</button></div><div id="social-modal" style="position: fixed; inset: 0px; background: rgba(6, 10, 20, 0.92); display: flex; align-items: center; justify-content: center; z-index: 75; padding: 16px;"><div id="social-card" style="width: min(760px, 96vw); max-height: 88vh; overflow-y: auto; background: linear-gradient(rgb(26, 43, 82), rgb(13, 23, 46)); border: 3px solid rgb(60, 86, 148); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 14px;"><div class="row"><h2 style="margin: 0px; color: rgb(255, 204, 0); font-size: 22px;">🌐 Online-Multiplayer &amp; Freunde</h2><div class="row" style="gap: 8px;"><button class="btn-gold" style="padding: 8px 14px; font-size: 12px; color: rgb(26, 17, 0);">▶ Spielen</button><button class="btn-red">✖ Schließen</button></div></div><div style="background: rgba(15, 26, 52, 0.9); border: 2px solid rgba(255, 204, 0, 0.45); padding: 12px; border-radius: 12px; display: flex; flex-direction: column; gap: 8px;"><div class="row" style="gap: 8px; flex-wrap: wrap;"><span style="font-weight: 800; color: rgb(255, 204, 0); font-size: 14px;">🪪 Mein Profil (#S001)</span><span style="font-size: 12px; color: rgb(186, 230, 253);">🏆 242 • Siege: 0/1 (0%) • K.O.: 2</span></div><div class="row" style="gap: 8px;"><input placeholder="Dein Spielername..." style="flex: 1 1 0%; min-width: 170px; padding: 9px 12px; border-radius: 10px; background: rgb(10, 18, 36); color: rgb(255, 255, 255); border: 2px solid rgb(255, 204, 0); font-size: 13px; font-weight: 700;"><button class="btn-gold" style="padding: 9px 14px; font-size: 12px; color: rgb(26, 17, 0);">💾 Name speichern</button></div></div><div style="background: rgba(15, 26, 52, 0.92); border: 2px solid rgba(56, 189, 248, 0.5); padding: 12px; border-radius: 12px; display: flex; flex-direction: column; gap: 8px;"><div class="row" style="align-items: flex-start; gap: 14px; flex-wrap: wrap;"><canvas width="168" height="168" style="border-radius: 12px; border: 3px solid rgb(56, 189, 248); background: rgb(255, 255, 255); flex-shrink: 0;"></canvas><div style="flex: 1 1 0%; min-width: 210px; display: flex; flex-direction: column; gap: 7px;"><div style="font-weight: 800; color: rgb(56, 189, 248); font-size: 14px;">📱 Handy-QR-Code &amp; Download</div><div style="font-size: 12px; color: rgb(203, 216, 245); line-height: 1.45;">Hinweis: Da die Datei lokal auf deinem Gerät liegt, trage oben deinen gehosteten Spiel-Link ein (oder lade die .html-Datei herunter), damit dein Handy ihn beim Scannen öffnet.</div><input placeholder="Spiel-Link für QR-Code (z. B. https://...)" style="width: 100%; padding: 8px 10px; border-radius: 9px; background: rgb(10, 18, 36); color: rgb(255, 255, 255); border: 1px solid rgb(60, 86, 148); font-size: 12px;"><div class="row" style="gap: 8px; flex-wrap: wrap;"><button class="btn-blue" style="padding: 8px 12px; font-size: 11px;">🔄 QR aktualisieren</button><button class="btn-gold" style="padding: 8px 12px; font-size: 11px; color: rgb(26, 17, 0);">⬇️ Spiel herunterladen (.html)</button></div></div></div></div><div class="row" style="background: rgba(10, 18, 36, 0.75); padding: 10px 12px; border-radius: 12px;"><input placeholder="Spielername oder #ID eingeben..." style="flex: 1 1 0%; min-width: 180px; padding: 10px 12px; border-radius: 10px; background: rgb(10, 18, 36); color: rgb(255, 255, 255); border: 2px solid rgb(60, 86, 148); font-size: 13px;"><button class="btn-blue" style="padding: 10px 14px; font-size: 12px;">➕ Freund hinzufügen</button></div><div style="font-weight: 800; color: rgb(253, 224, 71); font-size: 14px;">📩 Freundschaftsanfragen (0)</div><div style="font-size: 13px; color: rgb(148, 163, 184);">Keine offenen Freundschaftsanfragen.</div><div style="font-weight: 800; color: rgb(56, 189, 248); font-size: 14px;">👥 Freundesliste (5)</div><div class="skin-row" style="padding: 9px 12px; gap: 8px; flex-wrap: wrap; border-width: medium; border-style: none; border-color: currentcolor; border-image: none;"><span style="font-weight: 700; font-size: 13px;">🟢 Alex_Pro #A101 • 🏆 420</span><div class="row" style="gap: 6px;"><button class="btn-dark" style="padding: 6px 10px; font-size: 11px;">👤 Profil &amp; Stats</button><button class="btn-gold" style="padding: 6px 10px; font-size: 11px;">⚔️ Zusammen spielen</button></div></div><div class="skin-row" style="padding: 9px 12px; gap: 8px; flex-wrap: wrap; border-width: medium; border-style: none; border-color: currentcolor; border-image: none;"><span style="font-weight: 700; font-size: 13px;">🟡 LenaBrawl #L204 • 🏆 610</span><div class="row" style="gap: 6px;"><button class="btn-dark" style="padding: 6px 10px; font-size: 11px;">👤 Profil &amp; Stats</button><button class="btn-gold" style="padding: 6px 10px; font-size: 11px;">⚔️ Zusammen spielen</button></div></div><div class="skin-row" style="padding: 9px 12px; gap: 8px; flex-wrap: wrap; border-width: medium; border-style: none; border-color: currentcolor; border-image: none;"><span style="font-weight: 700; font-size: 13px;">🟢 Noah_99 #N318 • 🏆 300</span><div class="row" style="gap: 6px;"><button class="btn-dark" style="padding: 6px 10px; font-size: 11px;">👤 Profil &amp; Stats</button><button class="btn-gold" style="padding: 6px 10px; font-size: 11px;">⚔️ Zusammen spielen</button></div></div><div class="skin-row" style="padding: 9px 12px; gap: 8px; flex-wrap: wrap; border-width: medium; border-style: none; border-color: currentcolor; border-image: none;"><span style="font-weight: 700; font-size: 13px;">🟢 Mia_Star #M772 • 🏆 515</span><div class="row" style="gap: 6px;"><button class="btn-dark" style="padding: 6px 10px; font-size: 11px;">👤 Profil &amp; Stats</button><button class="btn-gold" style="padding: 6px 10px; font-size: 11px;">⚔️ Zusammen spielen</button></div></div><div class="skin-row" style="padding: 9px 12px; gap: 8px; flex-wrap: wrap; border-width: medium; border-style: none; border-color: currentcolor; border-image: none;"><span style="font-weight: 700; font-size: 13px;">🟢 TimTitan #T885 • 🏆 370</span><div class="row" style="gap: 6px;"><button class="btn-dark" style="padding: 6px 10px; font-size: 11px;">👤 Profil &amp; Stats</button><button class="btn-gold" style="padding: 6px 10px; font-size: 11px;">⚔️ Zusammen spielen</button></div></div></div></div></div>
+<div id="root"></div>
 <script>
 let DeviceMode = 'pc';
 const el = (tag, props = {}, children = []) => {
@@ -493,7 +494,9 @@ const State = {
   friends: JSON.parse(JSON.stringify(DEFAULT_SOCIAL_PLAYERS)),
   friendRequests: JSON.parse(JSON.stringify(DEFAULT_INCOMING_REQUESTS)),
   sentRequests: [],
-  playerName: 'Spieler_1',
+  accountCreated: false,
+  createdAt: null,
+  playerName: '',
   playerTag: '#S001',
   shareUrl: (window.location && window.location.protocol && window.location.protocol.startsWith('http')) ? window.location.href : 'https://robo1020.github.io/Brawl-Arena-3D/',
   partyFriendId: null,
@@ -881,7 +884,85 @@ function setDevice(mode) {
   if (hudBot) hudBot.style.display = mode === 'mobile' ? 'none' : 'block';
 }
 
-const deviceScreen = el('div', { id:'device-select', class:'screen active', css:'background:radial-gradient(circle at 50% 45%,#28509e,#070c1a);align-items:center;justify-content:center;text-align:center;gap:24px;z-index:80' }, [
+
+let selectedStarterBrawler = State.sel || 'rob';
+let selectedStarterDevice = 'pc';
+
+const accNameInput = el('input', {
+  id: 'acc-name-input',
+  placeholder: 'Deinen Benutzernamen eingeben...',
+  maxLength: 20,
+  css: 'width:100%;max-width:360px;padding:13px 16px;border-radius:12px;background:#0a1224;color:#fff;border:2px solid #ffcc00;font-size:16px;font-weight:700;text-align:center'
+});
+const accErrLbl = el('div', {
+  id: 'acc-error',
+  css: 'min-height:20px;color:#fb7185;font-size:13px;font-weight:700'
+}, ['']);
+const accStarterSel = el('select', {
+  css: 'padding:10px 14px;border-radius:10px;background:#0a1224;color:#fff;border:2px solid #3c5694;font-size:14px;font-weight:700',
+  onchange: (e) => { selectedStarterBrawler = e.target.value; }
+}, BRAWLERS.map(b => el('option', { value: b.id }, [b.name + ' (' + b.role + ')'])));
+
+const accountCreateScreen = el('div', {
+  id: 'account-create',
+  class: 'screen',
+  css: 'background:radial-gradient(circle at 50% 40%,#28509e,#070c1a);align-items:center;justify-content:center;text-align:center;gap:16px;z-index:90;padding:20px'
+}, [
+  el('div', {
+    css: 'width:min(520px,95vw);background:rgba(13,23,46,0.92);border:3px solid #3c5694;border-radius:20px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 12px 35px rgba(0,0,0,0.6)'
+  }, [
+    el('div', { css: 'font-size:40px' }, ['🆕']),
+    el('h1', { css: 'font-size:28px;color:#ffcc00;margin:0' }, ['Neuen Account erstellen']),
+    el('p', { css: 'font-size:14px;color:#cbd8f5;margin:0' }, ['Gib zuerst deinen Benutzernamen ein, um deinen neuen Account anzulegen:']),
+    accNameInput,
+    accErrLbl,
+    el('div', { css: 'width:100%;max-width:360px;display:flex;flex-direction:column;gap:6px;text-align:left' }, [
+      el('label', { css: 'font-size:12px;color:#93c5fd;font-weight:700' }, ['Start-Brawler:']),
+      accStarterSel
+    ]),
+    el('div', { css: 'width:100%;max-width:360px;display:flex;flex-direction:column;gap:6px;text-align:left' }, [
+      el('label', { css: 'font-size:12px;color:#93c5fd;font-weight:700' }, ['Steuerung:']),
+      el('div', { class: 'row', css: 'gap:10px' }, [
+        el('button', {
+          id: 'acc-dev-pc',
+          class: 'btn-blue',
+          css: 'flex:1;padding:10px;font-size:13px;outline:3px solid #ffcc00',
+          onclick: () => {
+            selectedStarterDevice = 'pc';
+            document.getElementById('acc-dev-pc').style.outline = '3px solid #ffcc00';
+            document.getElementById('acc-dev-mob').style.outline = 'none';
+          }
+        }, ['💻 PC']),
+        el('button', {
+          id: 'acc-dev-mob',
+          class: 'btn-dark',
+          css: 'flex:1;padding:10px;font-size:13px',
+          onclick: () => {
+            selectedStarterDevice = 'mobile';
+            document.getElementById('acc-dev-mob').style.outline = '3px solid #ffcc00';
+            document.getElementById('acc-dev-pc').style.outline = 'none';
+          }
+        }, ['📱 Handy'])
+      ])
+    ]),
+    el('button', {
+      class: 'btn-gold',
+      css: 'width:100%;max-width:360px;padding:14px 24px;font-size:17px;color:#1a1100;margin-top:4px',
+      onclick: () => {
+        AudioSys.init();
+        const ok = createNewAccount(accNameInput.value, selectedStarterBrawler, selectedStarterDevice);
+        if (!ok) {
+          accErrLbl.textContent = 'Bitte zuerst einen Benutzernamen eingeben!';
+          accNameInput.focus();
+        } else {
+          accErrLbl.textContent = '';
+        }
+      }
+    }, ['Account erstellen & starten →'])
+  ])
+]);
+
+const deviceScreen = el('div', { id:'device-select', class:'screen', css:'background:radial-gradient(circle at 50% 45%,#28509e,#070c1a);align-items:center;justify-content:center;text-align:center;gap:24px;z-index:80' }, [
   el('h1', { css:'font-size:36px;color:#ffcc00;margin:0' }, ['Worauf spielst du gerade?']),
   el('p', { css:'font-size:15px;color:#cbd8f5;margin:-10px 0 6px' }, ['Wähle deine Steuerung (jederzeit oben in der Lobby umschaltbar):']),
   el('div', { class:'row', css:'justify-content:center;gap:24px' }, [
@@ -986,7 +1067,7 @@ const endScreen = el('div', { id:'end' }, [
     el('button', { class:'btn-gold', onclick:()=>{ endScreen.classList.remove('active'); startMatch(); } }, ['Nochmal [✕]'])
   ])
 ]);
-root.append(deviceScreen, lobbyScreen, brawlersScreen, shopScreen, gameScreen, endScreen, modal);
+root.append(accountCreateScreen, deviceScreen, lobbyScreen, brawlersScreen, shopScreen, gameScreen, endScreen, modal);
 
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -1009,12 +1090,17 @@ const socialModal = el('div', {
 ]);
 root.appendChild(socialModal);
 
+socialModal.addEventListener('click', (e) => {
+  if (e.target === socialModal) closeSocialModal();
+});
+
 function openSocialModal() {
   viewedFriendId = null;
-  renderSocialModal();
   socialModal.style.display = 'flex';
+  renderSocialModal();
 }
 function closeSocialModal() {
+  viewedFriendId = null;
   socialModal.style.display = 'none';
 }
 function togglePartyFriend(friendId) {
@@ -1065,6 +1151,42 @@ function sendFriendRequest(nameVal) {
   save();
   renderSocialModal();
   AudioSys.sfx('gem', 0.8);
+}
+
+
+function createNewAccount(rawName, chosenBrawlerId, chosenDevice) {
+  const clean = (rawName || '').trim().slice(0, 20);
+  if (!clean) return false;
+  const tagCore = clean.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 2).padEnd(2, 'X');
+  State.accountCreated = true;
+  State.createdAt = new Date().toLocaleDateString('de-DE');
+  State.playerName = clean;
+  State.playerTag = '#' + tagCore + Math.floor(100 + Math.random() * 899);
+  if (chosenBrawlerId && BRAWLERS.some(b => b.id === chosenBrawlerId)) {
+    State.sel = chosenBrawlerId;
+  }
+  State.coins = 500;
+  State.trophies = 0;
+  State.playerStats = { wins: 0, matches: 0, kills: 0 };
+  State.partyFriendId = null;
+  save();
+  if (chosenDevice) setDevice(chosenDevice);
+  refreshUI();
+  showScreen('lobby');
+  AudioSys.sfx('gem', 0.95);
+  return true;
+}
+
+function resetToNewAccountScreen() {
+  State.accountCreated = false;
+  save();
+  const accInp = document.getElementById('acc-name-input');
+  if (accInp) accInp.value = '';
+  const accErr = document.getElementById('acc-error');
+  if (accErr) accErr.textContent = '';
+  closeSocialModal();
+  showScreen('account-create');
+  setTimeout(() => { const i = document.getElementById('acc-name-input'); if (i) i.focus(); }, 50);
 }
 
 function renderSocialModal() {
@@ -1148,7 +1270,8 @@ function renderSocialModal() {
             AudioSys.sfx('gem', 0.8);
           }
         }
-      }, ['💾 Name speichern'])
+      }, ['💾 Name speichern']),
+      el('button', { class:'btn-blue', css:'padding:9px 12px;font-size:12px', onclick:()=>resetToNewAccountScreen() }, ['🆕 Neuer Account'])
     ])
   ]);
   box.appendChild(myProfileBox);
@@ -2622,8 +2745,13 @@ function loop(now) {
   }
   requestAnimationFrame(loop);
 }
+if (!State.accountCreated) {
+  showScreen('account-create');
+  setTimeout(() => { const i = document.getElementById('acc-name-input'); if (i) i.focus(); }, 50);
+} else {
+  showScreen('device-select');
+}
 refreshUI(); requestAnimationFrame(loop);
 </script>
-
-
-</body></html>
+</body>
+</html>

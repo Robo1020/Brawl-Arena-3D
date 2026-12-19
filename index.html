@@ -500,6 +500,8 @@ const State = {
   playerTag: '#S001',
   shareUrl: (window.location && window.location.protocol && window.location.protocol.startsWith('http')) ? window.location.href : 'https://robo1020.github.io/Brawl-Arena-3D/',
   partyFriendId: null,
+  partyMembers: [],
+  partyReady: {},
   playerStats: { wins: 0, matches: 0, kills: 0 },
   diffs: [
     { name:'LEICHT', err:0.35, del:1.35, rea:0.65 },
@@ -518,7 +520,7 @@ if (!State.playerStats) State.playerStats = { wins: 0, matches: 0, kills: 0 };
 if (State.mapIdx < 0 || State.mapIdx >= MAPS.length) State.mapIdx = 0;
 const save = () => localStorage.setItem('ba_save', JSON.stringify({
   coins:State.coins, trophies:State.trophies, sel:State.sel, eqSkins:State.eqSkins, unlSkins:State.unlSkins, eqGadgets:State.eqGadgets, mapIdx:State.mapIdx,
-  playerName:State.playerName, playerTag:State.playerTag, shareUrl:State.shareUrl, friends:State.friends, friendRequests:State.friendRequests, sentRequests:State.sentRequests, partyFriendId:State.partyFriendId, playerStats:State.playerStats
+  playerName:State.playerName, playerTag:State.playerTag, shareUrl:State.shareUrl, friends:State.friends, friendRequests:State.friendRequests, sentRequests:State.sentRequests, partyFriendId:State.partyFriendId, partyMembers:State.partyMembers, partyReady:State.partyReady, playerStats:State.playerStats
 }));
 
 function shadeHex(hex, amt) {
@@ -871,7 +873,7 @@ const root = document.getElementById('root');
 const coinsLbl = el('span', {}, ['500']), shopCoinsLbl = el('span', {}, ['500']), trophLbl = el('span', {}, ['0']);
 const gpLbl = el('div', { class:'badge', css:'font-size:13px;color:#8fa8de' }, ['🎮 PS5 Controller: Warte...']);
 const devBtn = el('button', { class:'btn-dark', onclick:()=>setDevice(DeviceMode === 'pc' ? 'mobile' : 'pc') }, ['💻 Modus: PC / Laptop']);
-const lobbyCanvas = el('canvas', { width:360, height:360 });
+const lobbyCanvas = el('canvas', { width:420, height:340 });
 const bNameLbl = el('h2', { css:'margin:0;color:#ffcc00;font-size:24px' }, ['ROB']);
 const bInfoLbl = el('p', { css:'margin:4px 0 0;font-size:13px;color:#cbd8f5' }, ['']);
 const diffBtn = el('button', { class:'btn-dark nav', onclick:()=>{ State.diffIdx=(State.diffIdx+1)%3; refreshUI(); } }, ['Schwierigkeit: LEICHT']);
@@ -989,10 +991,15 @@ const lobbyScreen = el('div', { id:'lobby', class:'screen' }, [
     ])
   ]),
   el('div', { class:'center' }, [lobbyCanvas, el('div', { class:'banner' }, [bNameLbl, bInfoLbl])]),
-  el('div', { class:'center', css:'flex:0;margin-bottom:6px' }, [
+  el('div', { class:'center', css:'flex:0;margin-bottom:6px;gap:6px' }, [
     el('div', { class:'row', css:'justify-content:center;gap:8px' }, [
       el('div', { id:'gadget-badge', class:'badge', css:'border-color:rgba(56,189,248,0.55);color:#bae6fd' }, ['⚙️ Gadget: ...']),
-      el('div', { id:'party-badge', class:'badge', css:'border-color:rgba(74,222,128,0.55);color:#bbf7d0' }, ['👥 Team: Solo'])
+      el('div', { id:'party-badge', class:'badge', css:'border-color:rgba(74,222,128,0.55);color:#bbf7d0' }, ['👥 Lobby (1/3)'])
+    ]),
+    el('div', { id:'lobby-slots', class:'row', css:'justify-content:center;gap:8px;margin-top:4px' }, []),
+    el('div', { class:'row', css:'justify-content:center;gap:8px;margin-top:4px' }, [
+      el('button', { id:'btn-ready-self', class:'btn-dark', css:'padding:8px 16px;font-size:12px', onclick:()=>togglePlayerReady() }, ['⬜ Bereit machen']),
+      el('div', { id:'lobby-ready-status', css:'font-size:12px;font-weight:800;color:#bbf7d0' }, [''])
     ])
   ]),
   el('div', { class:'row' }, [
@@ -1002,7 +1009,7 @@ const lobbyScreen = el('div', { id:'lobby', class:'screen' }, [
       el('button', { class:'btn-blue nav', onclick:()=>openSocialModal() }, ['🌐 Freunde & Online']),
       el('button', { class:'btn-blue nav', onclick:()=>startMatch({ training: true }) }, ['🎯 Training'])
     ]),
-    el('div', { class:'row' }, [diffBtn, mapBtn, el('button', { class:'btn-gold nav', onclick:()=>startMatch({ training: false }) }, ['SPIELEN [✕]'])])
+    el('div', { class:'row' }, [diffBtn, mapBtn, el('button', { id:'btn-start-match', class:'btn-gold nav', onclick:()=>tryStartMatchFromLobby({ training: false }) }, ['SPIELEN [✕]'])])
   ])
 ]);
 
@@ -1103,17 +1110,93 @@ function closeSocialModal() {
   viewedFriendId = null;
   socialModal.style.display = 'none';
 }
-function togglePartyFriend(friendId) {
-  if (State.partyFriendId === friendId) {
-    State.partyFriendId = null;
+
+function getPartyFriends() {
+  if (!Array.isArray(State.partyMembers)) State.partyMembers = [];
+  if (State.partyMembers.length === 0 && State.partyFriendId) {
+    State.partyMembers = [State.partyFriendId];
+  }
+  State.partyMembers = State.partyMembers
+    .filter((id, idx, arr) => arr.indexOf(id) === idx && State.friends.some(f => f.id === id))
+    .slice(0, 2);
+  State.partyFriendId = State.partyMembers[0] || null;
+  return State.partyMembers.map(id => State.friends.find(f => f.id === id)).filter(Boolean);
+}
+
+function isFriendInParty(friendId) {
+  return getPartyFriends().some(f => f.id === friendId);
+}
+
+function inviteOrTogglePartyFriend(friendId) {
+  const list = getPartyFriends();
+  const idx = list.findIndex(f => f.id === friendId);
+  if (idx >= 0) {
+    State.partyMembers = list.filter(f => f.id !== friendId).map(f => f.id);
+    if (State.partyReady) delete State.partyReady[friendId];
+    State.partyFriendId = State.partyMembers[0] || null;
   } else {
-    State.partyFriendId = friendId;
-    AudioSys.sfx('gadget', 0.8);
+    if (list.length >= 2) {
+      AudioSys.sfx('hit', 0.6);
+      return;
+    }
+    const fr = State.friends.find(f => f.id === friendId);
+    if (fr) {
+      fr.status = 'In Lobby';
+      fr.seesYouInLobby = true;
+    }
+    State.partyMembers = [...list.map(f => f.id), friendId];
+    if (!State.partyReady) State.partyReady = {};
+    State.partyReady[friendId] = true;
+    State.partyFriendId = State.partyMembers[0] || null;
+    AudioSys.sfx('gadget', 0.85);
   }
   save();
   refreshUI();
   renderSocialModal();
 }
+
+function togglePlayerReady() {
+  if (!State.partyReady) State.partyReady = {};
+  State.partyReady.self = !State.partyReady.self;
+  AudioSys.sfx('gem', 0.75);
+  save();
+  refreshUI();
+}
+
+function toggleFriendReadySim(friendId) {
+  if (!State.partyReady) State.partyReady = {};
+  State.partyReady[friendId] = !State.partyReady[friendId];
+  AudioSys.sfx('gem', 0.65);
+  save();
+  refreshUI();
+}
+
+function areAllPartyReady() {
+  const mates = getPartyFriends();
+  if (mates.length === 0) return true;
+  if (!State.partyReady) State.partyReady = {};
+  if (!State.partyReady.self) return false;
+  return mates.every(m => Boolean(State.partyReady[m.id]));
+}
+
+function tryStartMatchFromLobby(opts = {}) {
+  if (opts && opts.training) {
+    startMatch(opts);
+    return;
+  }
+  if (!areAllPartyReady()) {
+    AudioSys.sfx('hit', 0.75);
+    const st = document.getElementById('lobby-ready-status');
+    if (st) {
+      st.textContent = '⚠️ Alle Spieler in der Lobby müssen zuerst BEREIT machen!';
+      st.style.color = '#fb7185';
+    }
+    return;
+  }
+  startMatch(opts);
+}
+
+function togglePartyFriend(friendId) { inviteOrTogglePartyFriend(friendId); }
 function acceptFriendRequest(reqId) {
   const idx = State.friendRequests.findIndex(r => r.id === reqId);
   if (idx >= 0) {
@@ -1139,6 +1222,7 @@ function sendFriendRequest(nameVal) {
     name: clean,
     tag: '#' + Math.floor(100 + Math.random() * 899),
     status: 'Online',
+    seesYouInLobby: false,
     brawler: braw.id,
     trophies: 250 + Math.floor(Math.random() * 550),
     wins: 18 + Math.floor(Math.random() * 45),
@@ -1146,9 +1230,17 @@ function sendFriendRequest(nameVal) {
     kd: (1.5 + Math.random() * 1.6).toFixed(1),
     favMode: MAPS[Math.floor(Math.random() * MAPS.length)].name.split(':')[0]
   };
-  // Direkt zur Freundesliste hinzufügen oder Anfrage senden
   State.friends.push(playerObj);
+  if (getPartyFriends().length < 2) {
+    playerObj.status = 'In Lobby';
+    playerObj.seesYouInLobby = true;
+    State.partyMembers = [...getPartyFriends().map(f => f.id), newId];
+    if (!State.partyReady) State.partyReady = {};
+    State.partyReady[newId] = true;
+    State.partyFriendId = State.partyMembers[0] || null;
+  }
   save();
+  refreshUI();
   renderSocialModal();
   AudioSys.sfx('gem', 0.8);
 }
@@ -1169,6 +1261,8 @@ function createNewAccount(rawName, chosenBrawlerId, chosenDevice) {
   State.trophies = 0;
   State.playerStats = { wins: 0, matches: 0, kills: 0 };
   State.partyFriendId = null;
+  State.partyMembers = [];
+  State.partyReady = { self: false };
   save();
   if (chosenDevice) setDevice(chosenDevice);
   refreshUI();
@@ -1214,7 +1308,7 @@ function renderSocialModal() {
       const winRate = fr.matches > 0 ? Math.round((fr.wins / fr.matches) * 100) : 0;
       const pCv = el('canvas', { width:110, height:110 });
       drawChar(pCv.getContext('2d'), 55, 78, 1.32, 0, 0, 0, br, null, null, true, 0.4);
-      const isInParty = State.partyFriendId === fr.id;
+      const isInParty = isFriendInParty(fr.id); const partyCount = getPartyFriends().length;
       box.append(
         el('div', { class:'card', css:'align-items:center;padding:18px;gap:8px' }, [
           pCv,
@@ -1231,7 +1325,7 @@ function renderSocialModal() {
               class: isInParty ? 'btn-red' : 'btn-gold',
               css:'padding:10px 18px;font-size:13px',
               onclick:()=>{ togglePartyFriend(fr.id); }
-            }, [isInParty ? '✖ Aus Team entfernen' : '👥 Zusammen spielen']),
+            }, [isInParty ? '✖ Aus Lobby entfernen' : (partyCount >= 2 ? 'Lobby voll (3/3)' : '📩 In Lobby einladen')]),
             el('button', {
               class:'btn-blue',
               css:'padding:10px 18px;font-size:13px',
@@ -1355,19 +1449,24 @@ function renderSocialModal() {
 
   // Freundesliste
   box.appendChild(el('div', { css:'font-weight:800;color:#38bdf8;font-size:14px' }, ['👥 Freundesliste (' + State.friends.length + ')']));
+  const curPartyCount = getPartyFriends().length;
+  box.appendChild(el('div', { css:'font-size:12px;color:#bbf7d0;font-weight:700' }, [
+    'Lobby-Plätze: ' + (1 + curPartyCount) + '/3 (Du + bis zu 2 Freunde – beide sehen sich gegenseitig in der Lobby)'
+  ]));
   State.friends.forEach(fr => {
-    const isInParty = State.partyFriendId === fr.id;
+    const isInParty = isFriendInParty(fr.id);
+    const isFull = !isInParty && curPartyCount >= 2;
     box.appendChild(el('div', { class:'skin-row', css:'padding:9px 12px;gap:8px;flex-wrap:wrap;border:' + (isInParty ? '1px solid #4ade80' : 'none') }, [
       el('span', { css:'font-weight:700;font-size:13px' }, [
-        (fr.status === 'Online' ? '🟢 ' : '🟡 ') + fr.name + ' ' + fr.tag + ' • 🏆 ' + fr.trophies + (isInParty ? ' [IM TEAM]' : '')
+        (isInParty ? '🟢 ' : (fr.status === 'Online' ? '🟢 ' : '🟡 ')) + fr.name + ' ' + fr.tag + ' • 🏆 ' + fr.trophies + (isInParty ? ' [IN LOBBY • SIEHT DICH]' : '')
       ]),
       el('div', { class:'row', css:'gap:6px' }, [
         el('button', { class:'btn-dark', css:'padding:6px 10px;font-size:11px', onclick:()=>{ viewedFriendId = fr.id; renderSocialModal(); } }, ['👤 Profil & Stats']),
         el('button', {
           class: isInParty ? 'btn-red' : 'btn-gold',
-          css:'padding:6px 10px;font-size:11px',
-          onclick:()=>togglePartyFriend(fr.id)
-        }, [isInParty ? 'Verlassen' : '⚔️ Zusammen spielen'])
+          css:'padding:6px 10px;font-size:11px;opacity:' + (isFull ? '0.55' : '1'),
+          onclick:()=>{ if (!isFull) togglePartyFriend(fr.id); }
+        }, [isInParty ? 'Aus Lobby werfen' : (isFull ? 'Lobby voll (3/3)' : '📩 In Lobby einladen')])
       ])
     ]));
   });
@@ -1382,10 +1481,75 @@ function refreshUI() {
   bInfoLbl.textContent = b.role + ' • ❤️ ' + b.hp + ' • Skin: ' + (sk ? sk.name : 'Standard') + ' • Gadget: ' + gAct.name;
   const gBadge = document.getElementById('gadget-badge');
   if (gBadge) gBadge.textContent = '⚙️ Gadget: ' + gAct.name + ' (' + gAct.desc + ')';
+  const mates = getPartyFriends();
+  if (!State.partyReady) State.partyReady = {};
+  mates.forEach(m => { if (State.partyReady[m.id] === undefined) State.partyReady[m.id] = true; });
   const pBadge = document.getElementById('party-badge');
-  const pFriend = State.friends.find(f => f.id === State.partyFriendId);
   if (pBadge) {
-    pBadge.textContent = pFriend ? ('👥 Im Team mit: ' + pFriend.name) : ('👥 Team: Solo (' + State.friendRequests.length + ' Anfragen)');
+    pBadge.textContent = '👥 Lobby (' + (1 + mates.length) + '/3)';
+  }
+  const slotsBox = document.getElementById('lobby-slots');
+  if (slotsBox) {
+    slotsBox.innerHTML = '';
+    const meReady = Boolean(State.partyReady.self);
+    slotsBox.appendChild(el('div', {
+      class: 'badge',
+      css: 'border-color:' + (meReady ? '#4ade80' : '#facc15') + ';font-size:12px'
+    }, ['🧑 ' + (State.playerName || 'Du') + ' • ' + (meReady ? '✅ BEREIT' : '⏳ NICHT BEREIT')]));
+
+    for (let s = 0; s < 2; s++) {
+      const fr = mates[s];
+      if (fr) {
+        const fReady = Boolean(State.partyReady[fr.id]);
+        slotsBox.appendChild(el('div', {
+          class: 'badge',
+          css: 'border-color:' + (fReady ? '#4ade80' : '#fb7185') + ';font-size:12px;display:flex;align-items:center;gap:6px'
+        }, [
+          el('span', {}, ['🤝 ' + fr.name + ' (sieht dich) • ' + (fReady ? '✅ BEREIT' : '⏳ NICHT BEREIT')]),
+          el('button', {
+            class: 'btn-dark',
+            css: 'padding:3px 7px;font-size:10px',
+            onclick: () => toggleFriendReadySim(fr.id)
+          }, ['Bereit umschalten']),
+          el('button', {
+            class: 'btn-red',
+            css: 'padding:3px 7px;font-size:10px',
+            onclick: () => togglePartyFriend(fr.id)
+          }, ['✖'])
+        ]));
+      } else {
+        slotsBox.appendChild(el('div', {
+          class: 'badge',
+          css: 'border-style:dashed;opacity:0.75;font-size:12px;cursor:pointer',
+          onclick: () => openSocialModal()
+        }, ['➕ Platz frei (Freund einladen)']));
+      }
+    }
+  }
+  const readyBtn = document.getElementById('btn-ready-self');
+  if (readyBtn) {
+    const rdy = Boolean(State.partyReady.self);
+    readyBtn.className = rdy ? 'btn-blue' : 'btn-gold';
+    readyBtn.style.color = rdy ? '#fff' : '#1a1100';
+    readyBtn.textContent = rdy ? '✅ Ich bin BEREIT' : '⬜ Jetzt BEREIT machen';
+  }
+  const allRdy = areAllPartyReady();
+  const readyStatus = document.getElementById('lobby-ready-status');
+  if (readyStatus) {
+    if (mates.length === 0) {
+      readyStatus.textContent = 'Bereit zum Starten (bis zu 2 Freunde einladbar)';
+      readyStatus.style.color = '#bbf7d0';
+    } else if (allRdy) {
+      readyStatus.textContent = '✅ Alle in der Lobby (' + (1 + mates.length) + '/3) sind BEREIT!';
+      readyStatus.style.color = '#4ade80';
+    } else {
+      readyStatus.textContent = '⏳ Warte bis alle in der Lobby BEREIT sind!';
+      readyStatus.style.color = '#facc15';
+    }
+  }
+  const startBtn = document.getElementById('btn-start-match');
+  if (startBtn) {
+    startBtn.style.opacity = allRdy ? '1' : '0.55';
   }
   diffBtn.textContent = 'Schwierigkeit: ' + State.diffs[State.diffIdx].name;
   mapBtn.textContent = 'Map: ' + mp.name;
@@ -1550,12 +1714,20 @@ function startMatch(opts = {}) {
 
   const blueX = Math.round(210 * sxF + 20), redX = MAP_W - blueX;
   const midY = MAP_H / 2, topY = Math.round(midY - 220 * syF), botY = Math.round(midY + 220 * syF);
-  const pFriend = State.friends.find(f => f.id === State.partyFriendId);
-  const frBrawler = pFriend ? (BRAWLERS.find(b => b.id === pFriend.brawler) || rndBot()) : rndBot();
-  const mate1 = mk(frBrawler, null, 'blue', 'b_1', blueX, topY, false);
-  if (pFriend) {
+  const partyMates = getPartyFriends();
+  const fr1 = partyMates[0] || null;
+  const fr2 = partyMates[1] || null;
+  const frBrawler1 = fr1 ? (BRAWLERS.find(b => b.id === fr1.brawler) || rndBot()) : rndBot();
+  const frBrawler2 = fr2 ? (BRAWLERS.find(b => b.id === fr2.brawler) || rndBot()) : rndBot();
+  const mate1 = mk(frBrawler1, null, 'blue', 'b_1', blueX, topY, false);
+  if (fr1) {
     mate1.isFriendMate = true;
-    mate1.friendName = pFriend.name;
+    mate1.friendName = fr1.name;
+  }
+  const mate2 = mk(frBrawler2, null, 'blue', 'b_2', blueX, botY, false);
+  if (fr2) {
+    mate2.isFriendMate = true;
+    mate2.friendName = fr2.name;
   }
 
   let ents;
@@ -1565,7 +1737,7 @@ function startMatch(opts = {}) {
     ents = [
       mk(pDef, State.eqSkins[pDef.id], 'blue', 'b_pl', blueX, midY, true),
       mate1,
-      mk(rndBot(), null, 'blue', 'b_2', blueX, botY, false),
+      mate2,
       mk(rndBot(), null, 'red', 'r_1', redX, topY, false),
       mk(rndBot(), null, 'red', 'r_2', redX, midY, false),
       mk(rndBot(), null, 'red', 'r_3', redX, botY, false)
@@ -1864,7 +2036,7 @@ let lastT = performance.now();
 function loop(now) {
   const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; const gp = readGP();
   if (lobbyScreen.classList.contains('active')) {
-    const ctx = lobbyCanvas.getContext('2d'); ctx.clearRect(0, 0, 360, 360);
+    const ctx = lobbyCanvas.getContext('2d'); ctx.clearRect(0, 0, 420, 340);
     const tSec = now / 1000;
 
     const beam = ctx.createLinearGradient(180, 20, 180, 265);
@@ -1890,7 +2062,22 @@ function loop(now) {
     ctx.beginPath(); ctx.ellipse(180, 257, 74, 22, 0, 0, Math.PI * 2); ctx.stroke();
 
     const b = BRAWLERS.find(x => x.id === State.sel) || BRAWLERS[0];
-    drawChar(ctx, 180, 214, 2.42, 0, 0, 0, b, State.eqSkins[b.id], null, true, tSec);
+    const matesDraw = getPartyFriends();
+    if (matesDraw.length === 0) {
+      drawChar(ctx, 210, 214, 2.35, 0, 0, 0, b, State.eqSkins[b.id], '#38bdf8', true, tSec);
+    } else if (matesDraw.length === 1) {
+      const f1 = matesDraw[0];
+      const b1 = BRAWLERS.find(x => x.id === f1.brawler) || BRAWLERS[0];
+      drawChar(ctx, 155, 218, 1.95, 0, 0, 0, b, State.eqSkins[b.id], '#38bdf8', true, tSec);
+      drawChar(ctx, 265, 218, 1.95, 0, 0, 0, b1, null, '#4ade80', true, tSec + 0.7);
+    } else {
+      const f1 = matesDraw[0], f2 = matesDraw[1];
+      const b1 = BRAWLERS.find(x => x.id === f1.brawler) || BRAWLERS[0];
+      const b2 = BRAWLERS.find(x => x.id === f2.brawler) || BRAWLERS[0];
+      drawChar(ctx, 210, 206, 1.82, 0, 0, 0, b, State.eqSkins[b.id], '#38bdf8', true, tSec);
+      drawChar(ctx, 118, 226, 1.72, 0, 0, 0, b1, null, '#4ade80', true, tSec + 0.5);
+      drawChar(ctx, 302, 226, 1.72, 0, 0, 0, b2, null, '#facc15', true, tSec + 1.1);
+    }
     if (gp) {
       const navs = Array.from(lobbyScreen.querySelectorAll('.nav')); navs.forEach(n => n.classList.remove('gp-focus'));
       if (gp.rt || gp.dn) navIdx = (navIdx + 1) % navs.length; if (gp.lt || gp.up) navIdx = (navIdx - 1 + navs.length) % navs.length;
